@@ -1,0 +1,27 @@
+[project]
+name = "repomind"
+version = "0.1.0"
+description = "Understand GitHub repositories through grounded answers and source citations."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "filelock",
+    "google-genai",
+    "httpx",
+    "langchain-text-splitters",
+    "pydantic-settings",
+    "qdrant-client",
+    "sentence-transformers",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--basetemp=.pytest-tmp-terminal"
+cache_dir = ".pytest-cache-terminal"
