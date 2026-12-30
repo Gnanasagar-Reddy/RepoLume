@@ -22,7 +22,7 @@ def main() -> int:
     try:
         settings = Settings()
     except ValidationError:
-        print("Invalid configuration. Check backend/.env against .env.example.", file=sys.stderr)
+        print("Invalid configuration. Check repoLume Api/.env against .env.example.", file=sys.stderr)
         return 1
     try:
         persistent = arguments.cache or arguments.refresh

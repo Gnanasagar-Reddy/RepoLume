@@ -173,7 +173,7 @@ class _ManagedGeminiClient:
 
 def _create_client(settings: Settings):
     if settings.gemini_api_key is None or not settings.gemini_api_key.get_secret_value().strip():
-        raise GenerationError("Set GEMINI_API_KEY locally in backend/.env before asking Gemini. Do not paste it in chat.")
+        raise GenerationError("Set GEMINI_API_KEY locally in repoLume Api/.env before asking Gemini. Do not paste it in chat.")
     # The SDK may otherwise select httpx2, whose exceptions are different classes
     # from the httpx exceptions handled by our retry and diagnostic functions.
     transport = httpx.Client(

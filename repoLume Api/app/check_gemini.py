@@ -44,7 +44,7 @@ def main() -> int:
     try:
         settings = Settings()
     except ValidationError:
-        print("Invalid configuration. Check backend/.env locally.")
+        print("Invalid configuration. Check repoLume Api/.env locally.")
         return 1
 
     print(f"Testing model: {settings.gemini_model}")

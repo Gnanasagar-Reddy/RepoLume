@@ -1,4 +1,4 @@
-"""RepoMind's first persistent indexing and semantic-search commands."""
+"""RepoLume API's first persistent indexing and semantic-search commands."""
 
 import argparse
 from contextlib import redirect_stdout
@@ -19,7 +19,7 @@ from app.vector_store import VectorStore
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="RepoMind repository indexing and semantic search")
+    parser = argparse.ArgumentParser(description="RepoLume API repository indexing and semantic search")
     commands = parser.add_subparsers(dest="command", required=True)
     index = commands.add_parser("index", help="Index a public repository or reuse its completed index")
     index.add_argument("url")

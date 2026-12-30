@@ -167,7 +167,7 @@ def head_commit(git_dir: Path, settings: Settings) -> str:
 def clone_repository(url: str, settings: Settings) -> Generator[ClonedRepository, None, None]:
     """Yield a temporary bare clone, then clean it up even if processing fails."""
     canonical_url = validate_github_url(url)
-    with TemporaryDirectory(prefix="repomind-") as temporary:
+    with TemporaryDirectory(prefix="repolume-") as temporary:
         directory = Path(temporary)
         git_dir = directory / "repository.git"
         _run_bounded(

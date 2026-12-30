@@ -42,12 +42,12 @@ The commands below use CMD syntax. Start in the project root.
 uv python install 3.12
 uv venv --python 3.12
 call .venv\Scripts\activate.bat
-cd backend
+cd "repoLume Api"
 uv sync --active --locked
 if not exist .env copy .env.example .env
 ```
 
-Edit `backend/.env` locally and set:
+Edit `repoLume Api/.env` locally and set:
 
 ```dotenv
 GEMINI_API_KEY=your-own-key
@@ -76,7 +76,7 @@ Only `ask` uses Gemini. It sends your question and selected source snippets to
 Google. Indexing, embeddings, and source search run locally apart from downloads.
 Questions, prompts, and source contents are not logged by the application.
 
-To check the configured Gemini model independently, run from `backend`:
+To check the configured Gemini model independently, run from `repoLume Api`:
 
 ```bat
 ..\.venv\Scripts\python.exe -m app.check_gemini
@@ -94,32 +94,17 @@ with the key redacted. Normal repository questions never display raw provider er
 Connection failures in the synthetic check also include a bounded, redacted
 exception chain to distinguish DNS, TLS, proxy, and socket problems.
 
-## Tests that do not require Docker or an API key
+## Check local embeddings
 
-Run from `backend`:
-
-```bat
-..\.venv\Scripts\python.exe -m pytest -q
-```
-
-The suite uses local Git fixtures, offline model fixtures, Qdrant's local mode,
-and a simulated HTTP transport for the real Gemini SDK. It does not make live
-Gemini requests or measure real answer quality.
-
-An optional real embedding check also does not require Docker or a Gemini key:
+Run the model diagnostic from `repoLume Api`. It works without Docker or Gemini.
 
 ```bat
 ..\.venv\Scripts\python.exe -m app.check_embeddings
 ```
 
-Pytest uses `.pytest-tmp-terminal` and `.pytest-cache-terminal` under `backend` to
-avoid inaccessible shared Windows temporary directories. These are generated
-test-only folders; pytest clears its dedicated base temporary folder each run.
-Agent checks use separate directories. All are ignored by Git.
-
 ## Check the repository cache without Docker or Gemini
 
-Run these commands from `backend`. The first command downloads the default
+Run these commands from `repoLume Api`. The first command downloads the default
 branch once. Repeat it to inspect the same commit offline. The second command
 checks GitHub for changes. Both leave the active vector index untouched.
 
@@ -150,7 +135,7 @@ Open Docker Desktop and wait until its engine is running. From the project root:
 ```bat
 docker compose up -d
 docker compose ps
-cd backend
+cd "repoLume Api"
 ..\.venv\Scripts\python.exe -m app.check_qdrant
 ```
 
@@ -158,7 +143,7 @@ Qdrant's dashboard is at <http://127.0.0.1:6333/dashboard>.
 
 ## Index and retrieve source
 
-With Qdrant running, execute from `backend`:
+With Qdrant running, execute from `repoLume Api`:
 
 ```bat
 ..\.venv\Scripts\python.exe -m app.cli index https://github.com/pallets/itsdangerous
@@ -196,7 +181,7 @@ These question limits do not affect chunk sizes or Gemini's response length.
 
 ## Update an existing index
 
-From `backend` with Docker Desktop and Qdrant running, use the same repository URL
+From `repoLume Api` with Docker Desktop and Qdrant running, use the same repository URL
 as the initial index. Only `ask` needs Gemini. CLI timings on stderr exclude model loading.
 
 ```bat
@@ -272,7 +257,7 @@ From the project root, with Docker Desktop running:
 
 ```bat
 docker compose restart qdrant
-cd backend
+cd "repoLume Api"
 ..\.venv\Scripts\python.exe -m app.check_qdrant
 ..\.venv\Scripts\python.exe -m app.cli index https://github.com/pallets/itsdangerous
 ```
@@ -286,12 +271,12 @@ Ordinary container restarts preserve the named Docker volume.
 | Data | Default location |
 |---|---|
 | Vectors, source chunks, and retrieval metadata | Docker volume `repomind_qdrant_storage`, mounted at `/qdrant/storage` |
-| Active CLI index records and manifests | `backend/data/indexes` |
+| Active CLI index records and manifests | `repoLume Api/data/indexes` |
 | Latest successful metadata backup | Qdrant collection `repomind_chunks_metadata` by default |
-| Embedding model cache | `backend/data/embedding-models` |
-| Cached Git snapshots | `backend/data/repositories/<repo_id>/repository.git` |
+| Embedding model cache | `repoLume Api/data/embedding-models` |
+| Cached Git snapshots | `repoLume Api/data/repositories/<repo_id>/repository.git` |
 | Temporary clone checks | OS temporary storage, removed after processing |
-| Local secrets and settings | `backend/.env`, ignored by Git |
+| Local secrets and settings | `repoLume Api/.env`, ignored by Git |
 
 `.env.example` documents size, file-count, chunk-count, timeout, context, model,
 and retrieval settings. `MAX_CONTEXT_CHARS` bounds serialized source evidence,
@@ -325,6 +310,14 @@ do not prove that a claim follows from the code; manual faithfulness evaluation
 is still needed. Prompt instructions reduce repository prompt-injection risk
 but do not establish a complete defense. This CLI is intended for local use.
 
-Automated persistence is tested with local Qdrant. Real Gemini answers,
-abstention behavior, and the Docker-restart demo require the live checks above.
-No retrieval-accuracy, latency, or cost claims have been measured yet.
+The Docker volume and collection names retain their original `repomind`
+prefix to keep existing indexes accessible. The backend project name is
+`repolume-api` and its source directory is `repoLume Api`.
+
+## Phase 1 limitations
+
+For questions spanning several files, the highest-scoring snippets can come
+from just one or two files. A handler may appear without its validation or
+database definitions. Use `search` to inspect retrieval and try naming a class
+or function in a follow-up question. The CLI reports command time after model
+loading. Answer accuracy and cost have not been benchmarked across repositories.
