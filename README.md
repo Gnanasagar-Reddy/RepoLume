@@ -1,9 +1,14 @@
-# RepoMind
+# RepoLume
 
-RepoMind is a local CLI for understanding public GitHub repositories. It indexes a
-fixed Git commit, retrieves relevant code, and asks Gemini for an explanation with
-source citations. This is the Milestone 1 implementation; FastAPI, PostgreSQL,
-authentication, and a React interface belong to later milestones.
+RepoLume is an AI-powered codebase intelligence platform that transforms GitHub
+repositories into interactive knowledge bases using RAG, semantic search, and
+LLMs. Developers can explore code, understand implementations, and get
+context-aware answers with precise source citations.
+
+The Phase 1 CLI indexes a specific commit of a public GitHub repository,
+retrieves relevant code, and asks Gemini to explain it. Each citation links to
+the exact lines in that commit. FastAPI, PostgreSQL, authentication, and a
+React interface are planned for later phases.
 
 ## How it works
 
@@ -163,7 +168,7 @@ With Qdrant running, execute from `backend`:
 Indexing reports its exact commit, file count, chunk count, and index version.
 Repeated `index` commands reuse a complete compatible index without contacting
 GitHub or re-embedding. If vectors are missing and the cached commit matches
-the active record, RepoMind can regenerate them locally. A new import, a forced
+the active record, RepoLume can regenerate them locally. A new import, a forced
 rebuild, or an index rebuild without a matching cache checks the current default branch.
 To fetch a newer commit and rebuild all embeddings explicitly:
 
@@ -175,14 +180,14 @@ A new version becomes active only after all chunk writes and a count check
 succeed. Failed versions are cleaned up when possible. Previous successful
 versions remain stored until you explicitly prune them.
 
-RepoMind checks the saved GitHub URL against the saved repository ID and
+RepoLume checks the saved GitHub URL against the saved repository ID and
 the requested repository before reusing an index or returning citations.
 If the JSON record is damaged, try `repair` first. When no usable backup exists,
 `index <url> --reindex` skips reading the old record and replaces it after
 verification. The rebuild fetches the current default branch, so the commit may change.
 
 Both `search` and `ask` accept up to 255 question tokens by default, including
-special tokens. RepoMind counts them with the local embedding tokenizer before
+special tokens. RepoLume counts them with the local embedding tokenizer before
 retrieval. The number of characters per token varies. Shorten an oversized
 question or split it into separate questions. Set `MAX_QUESTION_TOKENS` to
 lower the limit. A smaller embedding model input limit takes precedence.
@@ -201,7 +206,7 @@ as the initial index. Only `ask` needs Gemini. CLI timings on stderr exclude mod
 Each new active record stores an accepted-file manifest keyed by path. Each
 entry contains a Git blob ID, byte size and language. The first update of an
 older index scans the source once to create the manifest. If its commit is
-unchanged, RepoMind checks the old chunks against the source, keeps the version
+unchanged, RepoLume checks the old chunks against the source, keeps the version
 and generates zero embeddings. Later updates skip the scan on an unchanged commit.
 
 On changed commits, Git checks the current file tree. Identical files can reuse
@@ -223,7 +228,7 @@ versions. Git transfer size depends on the remote and repository history.
 ..\.venv\Scripts\python.exe -m app.cli prune https://github.com/pallets/itsdangerous
 ```
 
-After activation, RepoMind saves the record in a separate Qdrant collection.
+After activation, RepoLume saves the record in a separate Qdrant collection.
 Running `index` on a complete index also creates or refreshes this backup.
 If a backup write fails, the local index stays active. Retry with `index`.
 The backup shares the Docker volume with the vectors. Losing that volume loses
